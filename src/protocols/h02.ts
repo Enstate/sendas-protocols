@@ -1,6 +1,6 @@
 // Ported from Traccar's H02ProtocolDecoder (Apache-2.0, modified; see NOTICE).
 
-import type { DecodeContext, DeviceMessage, PositionIn } from "../types.js";
+import type { DecodeContext, DeviceMessage, PositionIn, ProtocolCodec } from "../types.js";
 
 const KNOTS_TO_KPH = 1.852;
 const pad2 = (n: number) => String(n).padStart(2, "0");
@@ -182,3 +182,18 @@ export function encodeH02Command(imei: string, command: string, hhmmss = "120000
   const [code, ...params] = command.split(",");
   return Buffer.from(`*HQ,${[imei, code, hhmmss, ...params].join(",")}#`, "ascii");
 }
+
+function isAsciiLetter(byte: number): boolean {
+  return (byte >= 0x41 && byte <= 0x5a) || (byte >= 0x61 && byte <= 0x7a);
+}
+
+export function isH02Chunk(chunk: Uint8Array): boolean {
+  return chunk.length >= 3 && chunk[0] === 0x2a && isAsciiLetter(chunk[1]!) && isAsciiLetter(chunk[2]!);
+}
+
+export const h02Codec: ProtocolCodec<"h02"> = {
+  name: "h02",
+  detect: isH02Chunk,
+  extract: extractH02Frames,
+  decode: decodeH02Frame,
+};

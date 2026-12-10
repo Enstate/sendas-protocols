@@ -1,6 +1,6 @@
 // Ported from Traccar's SuntechProtocolDecoder (Apache-2.0, modified; see NOTICE).
 
-import type { DecodeContext, DeviceMessage, PositionIn } from "../types.js";
+import type { DecodeContext, DeviceMessage, PositionIn, ProtocolCodec } from "../types.js";
 
 const POSITION_REPORTS = new Set(["STT", "EMG", "EVT", "ALT", "UEX"]);
 
@@ -168,3 +168,14 @@ export function encodeSuntechStt(input: {
 export function encodeSuntechCommand(imei: string, command: string): Buffer {
   return Buffer.from(`ST300CMD;${imei};02;${command}\r`, "ascii");
 }
+
+export function isSuntechChunk(chunk: Uint8Array): boolean {
+  return chunk.length >= 2 && chunk[0] === 0x53 && (chunk[1] === 0x54 || chunk[1] === 0x41);
+}
+
+export const suntechCodec: ProtocolCodec<"suntech"> = {
+  name: "suntech",
+  detect: isSuntechChunk,
+  extract: extractSuntechFrames,
+  decode: decodeSuntechFrame,
+};

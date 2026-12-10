@@ -1,6 +1,6 @@
 // Ported from Traccar's Gps103ProtocolDecoder (Apache-2.0, modified; see NOTICE).
 
-import type { DecodeContext, DeviceMessage, PositionIn } from "../types.js";
+import type { DecodeContext, DeviceMessage, PositionIn, ProtocolCodec } from "../types.js";
 
 const KNOTS_TO_KPH = 1.852;
 const MINUTE_MS = 60_000;
@@ -100,3 +100,31 @@ export function decodeGps103Frame(frame: Buffer, context: DecodeContext = {}): D
 
   return { kind: "positions", imei, positions: [position], ack };
 }
+
+function isAsciiDigit(byte: number): boolean {
+  return byte >= 0x30 && byte <= 0x39;
+}
+
+function startsWithAscii(chunk: Uint8Array, prefix: string): boolean {
+  if (chunk.length < prefix.length) return false;
+  for (let i = 0; i < prefix.length; i++) {
+    if (chunk[i] !== prefix.charCodeAt(i)) return false;
+  }
+  return true;
+}
+
+export function isGps103Chunk(chunk: Uint8Array): boolean {
+  if (chunk.length < 2) return false;
+  const b0 = chunk[0]!;
+  const b1 = chunk[1]!;
+  if (b0 === 0x23 && b1 === 0x23) return true;
+  if (startsWithAscii(chunk, "imei:")) return true;
+  return isAsciiDigit(b0) && isAsciiDigit(b1);
+}
+
+export const gps103Codec: ProtocolCodec<"gps103"> = {
+  name: "gps103",
+  detect: isGps103Chunk,
+  extract: extractGps103Frames,
+  decode: decodeGps103Frame,
+};

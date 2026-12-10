@@ -55,3 +55,28 @@ export type DeviceMessage =
   | { kind: "error"; reason: string };
 
 export type DecodeContext = { imei?: string; serverTime?: number; rawRef?: string };
+
+export type ProtocolHandshake =
+  | {
+      kind: "login";
+      imei: string;
+      bytesConsumed: number;
+      ack: Buffer | null;
+      rejectAck: Buffer | null;
+    }
+  | { kind: "incomplete" }
+  | { kind: "error"; reason: string };
+
+export type ProtocolCodec<Name extends string = string> = {
+  readonly name: Name;
+  detect(chunk: Uint8Array): boolean;
+  handshake?(buffer: Buffer): ProtocolHandshake;
+  extract(buffer: Buffer): { frames: Buffer[]; remainder: Buffer };
+  decode(frame: Buffer, context?: DecodeContext): DeviceMessage;
+};
+
+export type DecodedChunk = {
+  protocol: string;
+  messages: DeviceMessage[];
+  remainder: Buffer;
+};

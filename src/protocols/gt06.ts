@@ -1,7 +1,7 @@
 // Ported from Traccar's Gt06ProtocolDecoder (Apache-2.0, modified; see NOTICE).
 
 import { crc16Itu } from "../crc.js";
-import type { DecodeContext, DeviceMessage, PositionIn } from "../types.js";
+import type { DecodeContext, DeviceMessage, PositionIn, ProtocolCodec } from "../types.js";
 
 export const GT06_MSG_LOGIN = 0x01;
 export const GT06_MSG_GPS = 0x10;
@@ -316,3 +316,17 @@ export function encodeGt06Command(commandText: string, serverFlag = 0x00000001, 
   frame[serialOffset + 5] = 0x0a;
   return frame;
 }
+
+export function isGt06Chunk(chunk: Uint8Array): boolean {
+  if (chunk.length < 2) return false;
+  const b0 = chunk[0]!;
+  const b1 = chunk[1]!;
+  return (b0 === 0x78 && b1 === 0x78) || (b0 === 0x79 && b1 === 0x79);
+}
+
+export const gt06Codec: ProtocolCodec<"gt06"> = {
+  name: "gt06",
+  detect: isGt06Chunk,
+  extract: extractGt06Frames,
+  decode: decodeGt06Frame,
+};

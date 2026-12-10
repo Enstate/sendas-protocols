@@ -15,23 +15,33 @@ Zero runtime dependencies. Works in Node.js (>= 20) and Bun.
 
 ## Quick Start
 
+Decode any supported protocol through the registry with no protocol-specific branching:
+
 ```ts
-import {
-  decodeGt06Frame,
-  detectProtocol,
-  extractGt06Frames,
-} from "@sendas/protocols";
+import { decodeChunk } from "@sendas/protocols";
 
 const chunk = Buffer.from("78780d01012345678901234500018cdd0d0a", "hex");
-const protocol = detectProtocol(chunk);
+const decoded = decodeChunk(chunk, { serverTime: Date.now() });
 
-if (protocol === "gt06") {
-  const { frames } = extractGt06Frames(chunk);
-  for (const frame of frames) {
-    const message = decodeGt06Frame(frame, { serverTime: Date.now() });
-    console.log(message);
-  }
-}
+console.log(decoded?.protocol, decoded?.messages);
+```
+
+### Extending with Custom Protocols
+
+Each protocol is a self-contained `ProtocolCodec` plugin (detection, optional handshake, framing, decoding). Register custom or regional protocols without forking the library:
+
+```ts
+import { defaultRegistry, type ProtocolCodec } from "@sendas/protocols";
+
+const myCodec: ProtocolCodec<"my-tracker"> = {
+  name: "my-tracker",
+  detect: (chunk) => chunk[0] === 0xaa && chunk[1] === 0x55,
+  extract: (buffer) => ({ frames: [buffer], remainder: Buffer.alloc(0) }),
+  decode: (frame) => ({ kind: "unknown", imei: null, ack: null }),
+};
+
+const registry = defaultRegistry.with(myCodec);
+const decoded = registry.decodeChunk(rawBuffer);
 ```
 
 ## Reading Sendas Export Archives

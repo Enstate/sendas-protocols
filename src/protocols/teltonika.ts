@@ -1,7 +1,7 @@
 // Ported from Traccar's TeltonikaProtocolDecoder (Apache-2.0, modified; see NOTICE).
 
 import { crc16Ibm } from "../crc.js";
-import type { DecodeContext, DeviceMessage, PositionIn } from "../types.js";
+import type { DecodeContext, DeviceMessage, PositionIn, ProtocolCodec } from "../types.js";
 
 export const TELTONIKA_CODEC_8 = 0x08;
 export const TELTONIKA_CODEC_8E = 0x8e;
@@ -326,3 +326,30 @@ export function encodeTeltonikaCodec12Command(commandText: string): Buffer {
   packet.writeUInt32BE(crc, 8 + data.length);
   return packet;
 }
+
+export function isTeltonikaChunk(chunk: Uint8Array): boolean {
+  if (chunk.length < 2) return false;
+  const b0 = chunk[0]!;
+  const b1 = chunk[1]!;
+  if (b0 === 0x00 && b1 >= 0x0e && b1 <= 0x11) {
+    if (chunk.length >= 2 + b1) {
+      for (let i = 2; i < 2 + b1; i++) {
+        const c = chunk[i]!;
+        if (c < 0x30 || c > 0x39) return false;
+      }
+      return true;
+    }
+    if (chunk.length >= 3 && chunk[2]! >= 0x30 && chunk[2]! <= 0x39) {
+      return true;
+    }
+  }
+  return chunk.length >= 4 && b0 === 0x00 && b1 === 0x00 && chunk[2] === 0x00 && chunk[3] === 0x00;
+}
+
+export const teltonikaCodec: ProtocolCodec<"teltonika"> = {
+  name: "teltonika",
+  detect: isTeltonikaChunk,
+  handshake: decodeTeltonikaImei,
+  extract: extractTeltonikaFrames,
+  decode: decodeTeltonikaAvlFrame,
+};

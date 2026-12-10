@@ -1,6 +1,6 @@
 // Ported from Traccar's Gl200TextProtocolDecoder (Apache-2.0, modified; see NOTICE).
 
-import type { DecodeContext, DeviceMessage, PositionIn } from "../types.js";
+import type { DecodeContext, DeviceMessage, PositionIn, ProtocolCodec } from "../types.js";
 
 const LOCATION_REPORTS = new Set(["GTFRI", "GTERI", "GTGEO", "GTRTL", "GTDOG", "GTSOS"]);
 
@@ -169,3 +169,14 @@ export function encodeQueclinkFri(input: {
 export function encodeQueclinkCommand(password: string, command: string, serial = "0001"): Buffer {
   return Buffer.from(`AT+${command}=${password},,,,${serial}$`, "ascii");
 }
+
+export function isQueclinkChunk(chunk: Uint8Array): boolean {
+  return chunk.length >= 2 && chunk[0] === 0x2b;
+}
+
+export const queclinkCodec: ProtocolCodec<"queclink"> = {
+  name: "queclink",
+  detect: isQueclinkChunk,
+  extract: extractQueclinkFrames,
+  decode: decodeQueclinkFrame,
+};
