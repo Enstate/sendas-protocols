@@ -1,0 +1,32 @@
+@sendas/protocols
+Copyright 2026 Enstate / Sendas
+
+This product includes software developed at Sendas (https://github.com/Enstate/sendas-protocols).
+
+This package incorporates protocol decoding details and hex test fixtures
+ported from Traccar (https://github.com/traccar/traccar).
+
+-------------------------------------------------------------------------------
+Traccar
+Copyright 2012 - 2026 Anton Tananaev (anton@traccar.org) and contributors
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Changes made in this derivative work:
+- Ported GT06, Teltonika Codec 8 / 8E / 12 / 16, Suntech ST300 / ST500 / ST600,
+  Queclink (Gl200TextProtocolDecoder), H02 (H02ProtocolDecoder), and GPS103
+  (Gps103ProtocolDecoder) frame decoding, command encoding logic, and selected
+  real device test fixtures from Java (Netty) to pure TypeScript functions
+  operating on Node/Bun Buffers in `src/protocols/`.
+- Added CRC-ITU (X-25) and CRC-16-IBM verification, ACK frame builders,
+  first-byte protocol detection across all 6 families, a device simulator, and
+  gzipped NDJSON position archive helpers.
+- Copied real device frames (hex and ASCII strings) from Traccar's
+  `src/test/java/org/traccar/protocol/{Gt06,Teltonika,Suntech,Gl200Text,H02,Gps103}ProtocolDecoderTest.java`
+  into the `*.test.ts` files under `src/protocols/`. Some ASCII frames gain the
+  sentence terminator ("$", ";" or CR) that Traccar's frame decoders strip
+  before the decoder sees them; otherwise the frames are unchanged. The
+  assertions around them are our own.

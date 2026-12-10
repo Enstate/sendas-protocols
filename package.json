@@ -1,0 +1,86 @@
+{
+  "name": "@sendas/protocols",
+  "version": "0.1.0",
+  "description": "Pure TypeScript GPS tracker protocol decoders, encoders, device simulator, and open archive reader for GT06, Teltonika, Suntech, Queclink, H02, and GPS103.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "sideEffects": false,
+  "homepage": "https://sendas.ai",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Enstate/sendas-protocols.git"
+  },
+  "keywords": [
+    "gps",
+    "telematics",
+    "fleet",
+    "gt06",
+    "teltonika",
+    "suntech",
+    "queclink",
+    "h02",
+    "gps103",
+    "iot",
+    "protocols"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "NOTICE",
+    "README.md"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./gt06": {
+      "types": "./dist/protocols/gt06.d.ts",
+      "import": "./dist/protocols/gt06.js"
+    },
+    "./teltonika": {
+      "types": "./dist/protocols/teltonika.d.ts",
+      "import": "./dist/protocols/teltonika.js"
+    },
+    "./suntech": {
+      "types": "./dist/protocols/suntech.d.ts",
+      "import": "./dist/protocols/suntech.js"
+    },
+    "./queclink": {
+      "types": "./dist/protocols/queclink.d.ts",
+      "import": "./dist/protocols/queclink.js"
+    },
+    "./h02": {
+      "types": "./dist/protocols/h02.d.ts",
+      "import": "./dist/protocols/h02.js"
+    },
+    "./gps103": {
+      "types": "./dist/protocols/gps103.d.ts",
+      "import": "./dist/protocols/gps103.js"
+    },
+    "./simulator": {
+      "types": "./dist/simulator.d.ts",
+      "import": "./dist/simulator.js"
+    },
+    "./archive": {
+      "types": "./dist/archive.d.ts",
+      "import": "./dist/archive.js"
+    }
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "check-types": "tsc -p tsconfig.json --noEmit",
+    "test": "bun test src"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2"
+  }
+}

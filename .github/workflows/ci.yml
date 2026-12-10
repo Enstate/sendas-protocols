@@ -1,0 +1,35 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install dev dependencies
+        run: bun install
+      - name: Typecheck
+        run: bun run check-types
+      - name: Run tests
+        run: bun test src
+      - name: Build and verify Node ESM
+        run: |
+          bun run build
+          node --input-type=module -e '
+            import * as protocols from "./dist/index.js";
+            import * as archive from "./dist/archive.js";
+            if (protocols.detectProtocol(Buffer.from("78780d01012345678901234500018cdd0d0a", "hex")) !== "gt06") {
+              throw new Error("GT06 detection failed");
+            }
+            if (archive.decodeExportArchiveBlob(archive.encodeExportArchiveBlob([])).length !== 0) {
+              throw new Error("Archive codec failed");
+            }
+          '
